@@ -1,0 +1,26 @@
+# Optional deployment on Render (free web service). See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: smart-attendance-risk-predictor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt gunicorn && cd backend && python -m ml.train_model
+    startCommand: cd backend && gunicorn run:app --workers 1 --threads 4
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: smart_attendance
